@@ -1,3 +1,11 @@
 node_modules/
 tempCodeRunnerFile.js
 **/tempCodeRunnerFile.js
+
+*.env
+
+# Generated from DATABASE.xlsx
+*.xlsx
+/LOCATION.json
+/TAG.json
+/AVERAGE_SPENDING_TIME.json

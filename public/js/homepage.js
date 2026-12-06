@@ -218,7 +218,7 @@ function displayGroup(locations, groupIndex, title, containerID) {
                 <div class="location-name">${location.name}</div>
                 <div class="detail-item">
                     <span class="icon">⭐</span>
-                    <span>${location.rating}</span>
+                    <span>${Number.isFinite(location.rating) ? location.rating : '—'}</span>
                 </div>
                 <div class="detail-item">
                     <span class="icon">📍</span>
@@ -317,7 +317,7 @@ function updateDisplayGroup(locations, groupIndex, groupName) {
                   <div class="location-name">${location.name}</div>
                   <div class="detail-item">
                       <span class="icon">⭐</span>
-                      <span>${location.rating}</span>
+                      <span>${Number.isFinite(location.rating) ? location.rating : '—'}</span>
                   </div>
                   <div class="detail-item">
                       <span class="icon">📍</span>
