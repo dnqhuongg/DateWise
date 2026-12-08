@@ -19,16 +19,7 @@ const createPlan = async (req, res) => {
   }
 };
 
-// Receive data from the server
-const getTags = async (req, res) => {
-    try {
-        const tags = await Tags.find();
-        // res.status(200).send(tags);
-        return tags;
-    } catch (error) {
-        res.status(500).send
-    }
-}
+const getTags = () => Tags.find().exec();
 
 const generatePlan = async (req, res) => {
   try {

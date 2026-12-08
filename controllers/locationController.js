@@ -1,15 +1,27 @@
 import {Locations} from '../models/locationModel.js';
-// 
-// receive the location data from the database and send it to the client
-const getLocations = async (req, res) => {
-    try {
-        const locations = await Locations.find();
-        // console.log(locations[0]);
-        // res.status(200).json(locations);
-        return locations;
-    } catch (err) {
-        res.status(500).json({ error: err.message });
+
+const getLocations = async () => {
+    const importedLocations = await Locations.db.collection('LOCATION').find().toArray();
+    if (importedLocations.length === 0) {
+        return Locations.find().exec();
     }
+
+    return importedLocations.map((location) => ({
+        _id: location._id,
+        name: location.LOC_NAME,
+        address: location.LOC_FADDRESS,
+        district: location.LOC_DISTRICT,
+        tag: location.LOC_TAG,
+        phone: location.LOC_PHONE,
+        rating: location.LOC_RATING,
+        reviews: location.LOC_REVIEWS,
+        price: location.LOC_PRICE,
+        description: location.LOC_DESCR,
+        site: location.LOC_SITE,
+        photo: location.LOC_PHOTO,
+        logo: location.LOC_LOGO,
+        link: location.LOC_LINK,
+    }));
 };
 
 export { getLocations };

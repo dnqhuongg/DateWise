@@ -13,7 +13,6 @@ import {getUser} from './controllers/userController.js';
 import {Users} from './models/userModel.js';
 
 dotenv.config();
-connectDB();
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = dirname(__filename);
 
@@ -250,28 +249,10 @@ app.get("/locationdetails", (req, res) => {
 });
 app.post('/submit_onboarding', handle_submit_onboarding);
 
-// Load locations data
-getLocations()
-  .then(locations => {
-    global.locationData = locations;
-    // console.log('Locations loaded and stored in global variable:', global.locationData[0]);
-  })
-  .catch(error => {
-    console.error('Error loading locations:', error);
-});
 app.get('/locations', async (req, res) => {
   res.json(global.locationData);
 });
 
-// Load users data
-getUser()
-  .then(users => {
-    global.userData = users;
-    // console.log('Users loaded and stored in global variable:', global.userData[0]);
-  })
-  .catch(error => {
-    console.error('Error loading users:', error);
-});
 app.get('/users', async (req, res) => {
   res.json(global.userData);
 });
@@ -286,47 +267,32 @@ app.get('/getCurrentUser1', async (req, res) => {
   }
 });
 
-// Load tags data
-getTags()
-  .then(tags => {
-    global.tagData = tags;
-    // console.log('Tags loaded and stored in global variable:', global.tagData[0]);
-  })
-  .catch(error => {
-    console.error('Error loading tags:', error);
-});
 app.get('/tags', async (req, res) => {
   res.json(global.tagData);
 });
 
 // Function to load image of location's records
-async function loadFetch() {
-  const { default: fetch } = await import('node-fetch');
+app.get('/proxy-image', async (req, res) => {
+  const imageUrl = req.query.url;
+  if (!imageUrl) {
+    return res.status(400).send('Missing image URL');
+  }
 
-  app.get('/proxy-image', async (req, res) => {
-    const imageUrl = req.query.url;
-    if (!imageUrl) {
-      return res.status(400).send('Missing image URL');
+  try {
+    const response = await fetch(imageUrl);
+    if (!response.ok) {
+      return res.status(response.status).send(response.statusText);
     }
 
-    try {
-      const response = await fetch(imageUrl);
-      if (!response.ok) {
-        return res.status(response.status).send(response.statusText);
-      }
-
-      const imageBuffer = await response.arrayBuffer();
-      const buffer = Buffer.from(imageBuffer);
-      res.set('Content-Type', response.headers.get('content-type'));
-      res.send(buffer);
-    } catch (error) {
-      console.error('Error fetching image:', error);
-      res.status(500).send('Error fetching image');
-    }
-  });
-}
-
-loadFetch();
+    const imageBuffer = await response.arrayBuffer();
+    const buffer = Buffer.from(imageBuffer);
+    res.set('Content-Type', response.headers.get('content-type'));
+    res.send(buffer);
+  } catch (error) {
+    console.error('Error fetching image:', error);
+    res.status(500).send('Error fetching image');
+  }
+});
 
 // Default route
 app.get('/', (req, res) => {
@@ -365,65 +331,18 @@ app.get('/getCurrentUserData', async(req, res) => {
     res.status(401).json({ message: 'User not authenticated' });
   }
 })
-//merge with branch quynh-huong-2106
+try {
+  await connectDB();
+  [global.locationData, global.tagData, global.userData] = await Promise.all([
+    getLocations(),
+    getTags(),
+    getUser(),
+  ]);
 
-getLocations()
-  .then(locations => {
-    global.locationData = locations;
-    // console.log('Locations loaded and stored in global variable:', global.locationData[0]);
-  })
-  .catch(error => {
-    console.error('Error loading locations:', error);
-});
-
-app.get('/locations', async (req, res) => {
-  res.json(global.locationData);
-});
-
-
-getTags()
-  .then(tags => {
-    global.tagData = tags;
-    // console.log('Tags loaded and stored in global variable:', global.tagData[0]);
-  })
-  .catch(error => {
-    console.error('Error loading tags:', error);
-});
-
-
-app.get('/tags', async (req, res) => {
-  res.json(global.tagData);
-});
-
-// // Function to load image of location's records
-// async function loadFetch() {
-//   const { default: fetch } = await import('node-fetch');
-
-//   app.get('/proxy-image', async (req, res) => {
-//     const imageUrl = req.query.url;
-//     if (!imageUrl) {
-//       return res.status(400).send('Missing image URL');
-//     }
-
-//     try {
-//       const response = await fetch(imageUrl);
-//       if (!response.ok) {
-//         return res.status(response.status).send(response.statusText);
-//       }
-
-//       const imageBuffer = await response.arrayBuffer();
-//       const buffer = Buffer.from(imageBuffer);
-//       res.set('Content-Type', response.headers.get('content-type'));
-//       res.send(buffer);
-//     } catch (error) {
-//       console.error('Error fetching image:', error);
-//       res.status(500).send('Error fetching image');
-//     }
-//   });
-// }
-
-loadFetch();
-
-app.listen(port, () => {
-  console.log(`Server đang lắng nghe trên http://localhost:${port}`);
-});
+  app.listen(port, () => {
+    console.log(`Server đang lắng nghe trên http://localhost:${port}`);
+  });
+} catch (error) {
+  console.error('Error starting DateWise:', error.message);
+  process.exit(1);
+}
