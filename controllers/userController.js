@@ -136,17 +136,7 @@ const handle_edit_profile = async(req, res) => {
     }
 }
 
-const getUser = async (req, res) => {
-    try {
-        const users = await Users.find();
-        // console.log(locations[0]);
-        // res.status(200).json(locations);
-        return users;
-    } catch (err) {
-        res.status(500).json({ error: err.message });
-    }
-}
-
+const getUser = () => Users.find().exec();
 
 const handle_change_password = async(req, res) => {
     console.log(req.body);

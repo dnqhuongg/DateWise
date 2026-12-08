@@ -1,16 +1,8 @@
 import mongoose from 'mongoose';
 
 const connectDB = async () => {
-  try {
-    await mongoose.connect(process.env.CONNECTION_STRING, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true
-    });
-    console.log('Connected to MongoDB');
-  } catch (err) {
-    console.error('Error connecting to MongoDB', err);
-    process.exit(1);
-  }
+  await mongoose.connect(process.env.CONNECTION_STRING, { dbName: 'AppData' });
+  console.log('Connected to MongoDB');
 };
 
 export default connectDB;

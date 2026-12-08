@@ -199,6 +199,13 @@ function displayGroup(locations, groupIndex, title, containerID) {
     const recordsContainer = document.createElement('div');
     recordsContainer.classList.add('records-container');
     groupContainer.appendChild(recordsContainer);
+    if (locations.length === 0) {
+        const message = document.createElement('p');
+        message.textContent = 'No locations available.';
+        recordsContainer.appendChild(message);
+        return;
+    }
+
     currentLocations.forEach((location) => {
         const locationDiv = document.createElement('div');
         locationDiv.classList.add('location-record');
